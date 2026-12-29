@@ -1,0 +1,25 @@
+namespace phone_health
+
+pub fn health_score(ram_free_pct: u64, storage_free_pct: u64, battery_pct: u64) -> u64 {
+    (ram_free_pct + storage_free_pct + battery_pct) / 3
+}
+
+pub fn verdict(score: u64) -> str {
+    if score >= 70 { "ممتاز" } else if score >= 40 { "متوسط" } else { "خاصو تنظيف" }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let score = health_score(62, 48, 78)
+    std.sys.Stdio.write_out("☕ صاحب القهوة كيحلل هاتفك...\n")?
+    std.sys.Stdio.write_out("نقطة صحة الهاتف: $score/100 — ${verdict(score)}\n")?
+    std.sys.Stdio.write_out("💡 النصيحة: ${tip(score)}\n")?
+}
+
+pub fn tip(score: u64) -> str {
+    if score >= 70 { "هاتفك بخير، كمل هكذا واشرب قهوتك على خاطرك" } else if score >= 40 { "مسح الكاش ديال التطبيقات الثقيلة وعاود شعل الهاتف مرة في السيمانة" } else { "خاص تنظيف عاجل: عطّل التطبيقات اللي ما كتستعملش وخوّي شوية التخزين" }
+}
+
+test "health" {
+    assert health_score(90, 90, 90) == 90
+    assert verdict(20) == "خاصو تنظيف"
+}
