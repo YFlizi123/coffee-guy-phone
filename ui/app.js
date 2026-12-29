@@ -829,29 +829,194 @@ $("copy").onclick = async () => {
 
 /* ---------- Optional AI (user's own key, on-device only) ---------- */
 const AI_STORE = "coffee-guy-ai-settings";
+const AI_PROVIDERS = [
+  { id: "gemini", name: "Gemini", initial: "G", color: "#4D8DFF",
+    desc: "ذكاء Google — عندو مفتاح مجاني، هو الأسهل للبداية.",
+    url: "https://generativelanguage.googleapis.com/v1beta/openai",
+    hint: "مفتاح مجاني من aistudio.google.com/apikey — صاوبو بحسابك ولصقو هنا، ما تصيفطوش في المحادثة.",
+    fallback: ["gemini-2.0-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro"] },
+  { id: "openai", name: "OpenAI / ChatGPT", initial: "O", color: "#10A37F",
+    desc: "نماذج ChatGPT من OpenAI — المفتاح كيبدا بـ sk-.",
+    url: "https://api.openai.com/v1",
+    hint: "المفتاح من platform.openai.com — الخدمة مدفوعة بالاستعمال.",
+    fallback: ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-4.1"] },
+  { id: "deepseek", name: "DeepSeek", initial: "D", color: "#6E7CF2",
+    desc: "نماذج DeepSeek — رخيصة وقوية في التفكير.",
+    url: "https://api.deepseek.com/v1",
+    hint: "المفتاح من platform.deepseek.com.",
+    fallback: ["deepseek-chat", "deepseek-reasoner"] },
+  { id: "openrouter", name: "OpenRouter", initial: "R", color: "#C084FC",
+    desc: "مفتاح واحد لمئات النماذج من شركات مختلفة.",
+    url: "https://openrouter.ai/api/v1",
+    hint: "المفتاح من openrouter.ai — كاينين نماذج مجانية كتسالي بـ :free.",
+    fallback: ["openai/gpt-4o-mini", "google/gemini-2.0-flash-001", "deepseek/deepseek-chat"] },
+  { id: "claude", name: "Claude", initial: "C", color: "#E08A5A",
+    desc: "نماذج Claude من Anthropic.",
+    url: "https://api.anthropic.com/v1",
+    hint: "المفتاح من console.anthropic.com — الخدمة مدفوعة بالاستعمال.",
+    fallback: ["claude-sonnet-4-5", "claude-haiku-4-5", "claude-opus-4-5"] },
+  { id: "custom", name: "خدمة أخرى", initial: "⚙", color: "#8FA6C4",
+    desc: "أي خدمة متوافقة مع OpenAI — دخل الرابط والمفتاح بنفسك.",
+    url: "", hint: "خاص الرابط يكون بصيغة OpenAI، بحال https://example.com/v1",
+    fallback: [] },
+];
+let selectedProvider = "gemini";
+let fetchedModels = [];
 function aiSettings() {
   try { return JSON.parse(localStorage.getItem(AI_STORE)) || {}; } catch (e) { return {}; }
 }
+function providerById(id) { return AI_PROVIDERS.find((x) => x.id === id) || AI_PROVIDERS[0]; }
+function inferProvider(s) {
+  if (s.provider && AI_PROVIDERS.some((x) => x.id === s.provider)) return s.provider;
+  const hit = AI_PROVIDERS.find((x) => x.url && s.url && s.url.startsWith(x.url));
+  return hit ? hit.id : (s.url ? "custom" : "gemini");
+}
+function saveAiSettings(patch) {
+  const s = Object.assign({}, aiSettings(), patch);
+  localStorage.setItem(AI_STORE, JSON.stringify(s));
+  return s;
+}
+function renderProviders() {
+  const s = aiSettings();
+  $("provider-list").innerHTML = AI_PROVIDERS.map((pr) => `
+    <button type="button" class="provider-item${pr.id === selectedProvider ? " selected" : ""}"
+      data-provider="${pr.id}" role="radio" aria-checked="${pr.id === selectedProvider}">
+      <span class="provider-icon" style="background:${pr.color}">${pr.initial}</span>
+      <span class="provider-name" dir="ltr">${pr.name}</span>
+      ${s.provider === pr.id && s.key ? '<span class="provider-badge">محفوظ ✓</span>' : ""}
+      <span class="provider-check" aria-hidden="true">${pr.id === selectedProvider ? "✓" : ""}</span>
+    </button>`).join("");
+  document.querySelectorAll(".provider-item").forEach((el) => {
+    el.onclick = () => selectProvider(el.dataset.provider);
+  });
+}
+function selectProvider(id) {
+  selectedProvider = id;
+  const pr = providerById(id), s = aiSettings();
+  renderProviders();
+  $("provider-title").textContent = pr.name;
+  $("provider-desc").textContent = pr.desc;
+  $("provider-hint").textContent = pr.hint;
+  $("ai-url-field").hidden = id !== "custom";
+  if (id === "custom") $("ai-url").value = s.provider === "custom" ? (s.url || "") : "";
+  $("ai-key").value = s.provider === id ? (s.key || "") : "";
+  $("ai-status").textContent = s.provider === id && s.key
+    ? "المفتاح محفوظ في هاتفك" + (s.model ? "، والنموذج المختار: " + s.model : "") + ". اضغط حفظ باش تجدد النماذج."
+    : "";
+  if (s.provider === id && s.model) renderModels([s.model], s.model);
+  else { $("model-box").hidden = true; fetchedModels = []; }
+}
 function fillSettings() {
   const s = aiSettings();
-  $("ai-url").value = s.url || ""; $("ai-model").value = s.model || ""; $("ai-key").value = s.key || "";
+  selectProvider(inferProvider(s));
 }
-$("preset-gemini").onclick = () => {
-  $("ai-url").value = "https://generativelanguage.googleapis.com/v1beta/openai";
-  $("ai-model").value = "gemini-2.0-flash";
-  say("عمرت ليك رابط Gemini والموديل. دابا لصق مفتاحك واضغط حفظ 🔑");
-};
-$("ai-save").onclick = () => {
-  localStorage.setItem(AI_STORE, JSON.stringify({
-    url: $("ai-url").value.trim(), model: $("ai-model").value.trim(), key: $("ai-key").value.trim(),
-  }));
-  react("happy"); hearts(5);
-  say("تحفظات الإعدادات في هاتفك بوحدو ✅ دابا تقدر تسول الذكاء الاصطناعي من تبويب النصائح.");
+function renderModels(models, chosen) {
+  fetchedModels = models;
+  $("model-box").hidden = !models.length;
+  const q = ($("model-search").value || "").trim().toLowerCase();
+  const shown = models.filter((m) => !q || m.toLowerCase().includes(q)).slice(0, 80);
+  $("model-list").innerHTML = shown.length ? shown.map((m) => `
+    <button type="button" class="model-item${m === chosen ? " selected" : ""}" data-model="${m.replace(/"/g, "&quot;")}"
+      role="radio" aria-checked="${m === chosen}">
+      <span dir="ltr">${m}</span><span class="provider-check" aria-hidden="true">${m === chosen ? "✓" : ""}</span>
+    </button>`).join("")
+    : '<p class="muted small">ما لقينا حتى نموذج بهاد الاسم.</p>';
+  document.querySelectorAll(".model-item").forEach((el) => {
+    el.onclick = () => {
+      saveAiSettings({ model: el.dataset.model });
+      renderModels(fetchedModels, el.dataset.model);
+      renderProviders();
+      react("happy"); hearts(4);
+      say("تختار النموذج " + el.dataset.model + " ✅ دابا تقدر تسول الذكاء الاصطناعي من تبويب النصائح، ولا تهضر معايا بالصوت.");
+    };
+  });
+}
+$("model-search").oninput = () => renderModels(fetchedModels, aiSettings().model || "");
+async function fetchModels(pr, url, key) {
+  const headers = pr.id === "claude"
+    ? { "x-api-key": key, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" }
+    : { "Authorization": "Bearer " + key };
+  const res = await fetch(url.replace(/\/$/, "") + "/models", { headers });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  let ids = (data.data || []).map((m) => String(m.id || "").replace(/^models\//, "")).filter(Boolean);
+  if (pr.id === "openai") ids = ids.filter((m) => /^(gpt|o\d|chatgpt)/.test(m) && !/(embedding|whisper|tts|dall-e|moderation|realtime|audio|image|transcribe)/.test(m));
+  if (pr.id === "gemini") ids = ids.filter((m) => m.startsWith("gemini") && !/(embedding|aqa|imagen|veo|tts|audio)/.test(m));
+  const pref = pr.fallback;
+  ids.sort((a, b) => {
+    const ia = pref.indexOf(a), ib = pref.indexOf(b);
+    if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    return a.localeCompare(b);
+  });
+  return [...new Set(ids)];
+}
+$("ai-save").onclick = async () => {
+  const pr = providerById(selectedProvider);
+  const key = $("ai-key").value.trim();
+  const url = selectedProvider === "custom" ? $("ai-url").value.trim() : pr.url;
+  if (!key) { react("concerned"); say("لصق المفتاح أولاً، من بعد اضغط حفظ 🔑"); return; }
+  if (!url) { react("concerned"); say("دخل رابط الخدمة أولاً، بحال https://example.com/v1"); return; }
+  const prev = aiSettings();
+  saveAiSettings({ provider: selectedProvider, url, key,
+    model: prev.provider === selectedProvider ? (prev.model || "") : "" });
+  renderProviders();
+  $("ai-status").textContent = "تحفظ المفتاح في هاتفك ✅ كنتحققو منو وكنجيبو النماذج…";
+  say("تحفظ المفتاح 🔑 دابا كنجيب النماذج المتاحة ليك…");
+  try {
+    const models = await fetchModels(pr, url, key);
+    if (!models.length) throw new Error("empty");
+    const chosen = models.includes(aiSettings().model) ? aiSettings().model
+      : (pr.fallback.find((m) => models.includes(m)) || models[0]);
+    saveAiSettings({ model: chosen });
+    $("ai-status").textContent = "المفتاح خدام ✅ لقينا " + models.length + " نموذج — اختار اللي بغيتي لتحت.";
+    renderModels(models, chosen);
+    react("happy"); hearts(5);
+    say("المفتاح خدام ✅ جبت ليك النماذج، اختار اللي يعجبك من اللائحة لتحت 👇");
+  } catch (e) {
+    $("ai-status").textContent = "ما قدرناش نجيبو النماذج أوتوماتيكياً — تأكد من المفتاح والإنترنت. هاهما نماذج مقترحة تختار منها:";
+    if (pr.fallback.length) {
+      const chosen = pr.fallback.includes(aiSettings().model) ? aiSettings().model : pr.fallback[0];
+      saveAiSettings({ model: chosen });
+      renderModels(pr.fallback, chosen);
+    }
+    react("concerned");
+    say("ما وصلناش للخدمة باش نجيبو النماذج 😟 تأكد من المفتاح والإنترنت، ولا اختار من النماذج المقترحة لتحت.");
+  }
 };
 $("ai-clear").onclick = () => {
   localStorage.removeItem(AI_STORE); fillSettings();
   say("تمسح المفتاح من الهاتف. التطبيق باقي خدام عادي بلا بيه ☕");
 };
+/* One chat call for every provider (Claude uses /messages format). */
+async function aiChat(system, user) {
+  const s = aiSettings();
+  const base = s.url.replace(/\/$/, "");
+  if (s.provider === "claude") {
+    const res = await fetch(base + "/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": s.key,
+        "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: s.model, max_tokens: 1024, system,
+        messages: [{ role: "user", content: user }] }),
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const reply = (data.content || []).map((c) => c.text || "").join("").trim();
+    if (!reply) throw new Error("empty");
+    return reply;
+  }
+  const res = await fetch(base + "/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.key },
+    body: JSON.stringify({ model: s.model, messages: [
+      { role: "system", content: system }, { role: "user", content: user }] }),
+  });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  const reply = data.choices?.[0]?.message?.content?.trim();
+  if (!reply) throw new Error("empty");
+  return reply;
+}
 $("ask-ai").onclick = () => {
   const s = aiSettings();
   if (!s.key || !s.url || !s.model) {
@@ -874,28 +1039,13 @@ $("ai-send").onclick = async () => {
   stage.classList.add("thinking"); setFace("surprised");
   say("كنسول الذكاء الاصطناعي… صبر معايا 🤖");
   try {
-    const res = await fetch(s.url.replace(/\/$/, "") + "/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.key },
-      body: JSON.stringify({
-        model: s.model,
-        messages: [
-          { role: "system", content: "نتا «صاحب القهوة»، مساعد كيهضر بالدارجة المغربية بروح خفيفة ومريحة. جاوب باختصار وبخطوات عملية مرتبة بالأهمية. ما تقترحش حذف تطبيقات النظام ولا الروت. إلا ما عرفتيش شي حاجة قولها بصراحة." },
-          { role: "user", content: "هادا تحليل هاتفي:\n" + $("ai-text").value + "\nشنو أهم 3 حاجات ندير دابا باش يتحسن هاتفي؟" },
-        ],
-      }),
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const data = await res.json();
-    const reply = data.choices?.[0]?.message?.content?.trim();
-    if (!reply) throw new Error("empty");
-    stage.classList.remove("thinking"); setFace("front");
-    react("happy"); hearts(6);
-    say(reply);
+    const reply = await aiChat(
+      "نتا «صاحب القهوة»، مساعد كيهضر بالدارجة المغربية بروح خفيفة ومريحة. جاوب باختصار وبخطوات عملية مرتبة بالأهمية. ما تقترحش حذف تطبيقات النظام ولا الروت. إلا ما عرفتيش شي حاجة قولها بصراحة.",
+      "هادا تحليل هاتفي:\n" + $("ai-text").value + "\nشنو أهم 3 حاجات ندير دابا باش يتحسن هاتفي؟");
   } catch (e) {
     stage.classList.remove("thinking"); setFace("front");
     react("concerned");
-    say("ما وصلنيش جواب من الذكاء الاصطناعي 😟 تأكد من المفتاح والرابط والإنترنت، وعاود المحاولة. التحليل ديالي باقي خدام بلا بيه ☕");
+    say("ما وصلنيش جواب من الذكاء الاصطناعي 😟 تأكد من المفتاح والنموذج والإنترنت، وعاود المحاولة. التحليل ديالي باقي خدام بلا بيه ☕");
   }
 };
 
@@ -1004,21 +1154,9 @@ async function voiceReply(question) {
     say("سمعتك! كنسول الذكاء الاصطناعي… 🤖");
     try {
       const summary = analysisSummary() || "ما كاين حتى فحص بعد.";
-      const res = await fetch(s.url.replace(/\/$/, "") + "/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.key },
-        body: JSON.stringify({
-          model: s.model,
-          messages: [
-            { role: "system", content: "نتا «صاحب القهوة»، مساعد كيهضر بالدارجة المغربية بروح خفيفة. جاوب باختصار شديد (جوج حتى 3 جمل) حيت الجواب غادي يتقرا بالصوت. ما تقترحش حذف تطبيقات النظام ولا الروت." },
-            { role: "user", content: "تحليل هاتفي:\n" + summary + "\n\nسؤالي بالصوت: " + question },
-          ],
-        }),
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = await res.json();
-      const reply = data.choices?.[0]?.message?.content?.trim();
-      if (!reply) throw new Error("empty");
+      const reply = await aiChat(
+        "نتا «صاحب القهوة»، مساعد كيهضر بالدارجة المغربية بروح خفيفة. جاوب باختصار شديد (جوج حتى 3 جمل) حيت الجواب غادي يتقرا بالصوت. ما تقترحش حذف تطبيقات النظام ولا الروت.",
+        "تحليل هاتفي:\n" + summary + "\n\nسؤالي بالصوت: " + question);
       stage.classList.remove("thinking");
       react("happy"); hearts(5); say(reply);
       await speakReply(reply);

@@ -424,3 +424,17 @@ button{font:inherit;cursor:pointer}
   .stat .stat-value{font-size:1.22rem}
   .brand-text h1{font-size:1.14rem}
 }
+
+/* AI provider picker (PhoneDive-style) */
+.provider-list{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.provider-item{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.provider-item.selected{border-color:var(--cyan);background:rgba(0,229,255,.12);box-shadow:var(--glow-cyan)}
+.provider-icon{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.05rem}
+.provider-name{flex:1;min-width:0}
+.provider-badge{font-size:.78rem;color:#3DFFC0;border:1px solid rgba(61,255,192,.5);border-radius:999px;padding:2px 9px}
+.provider-check{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#00303A;background:var(--cyan);font-weight:800;visibility:hidden}
+.provider-item.selected .provider-check,.model-item.selected .provider-check{visibility:visible}
+.provider-panel{border-top:1px solid rgba(255,255,255,.12);padding-top:6px}
+.model-list{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto;margin-top:10px;padding-inline-end:2px}
+.model-item{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#fff;font:inherit;cursor:pointer;text-align:start;word-break:break-all}
+.model-item.selected{border-color:var(--cyan);background:rgba(0,229,255,.12)}

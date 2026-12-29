@@ -211,22 +211,31 @@
     <section id="tab-settings" class="tab-panel" role="tabpanel" aria-label="الإعدادات" hidden>
       <h2 class="section-title first">إعدادات الذكاء الاصطناعي (اختياري)</h2>
       <div class="card">
-        <p class="muted">التطبيق خدام كامل بلا مفتاح. إلا بغيتي الذكاء الاصطناعي يجاوبك على تحليل هاتفك، دخل مفتاحك الخاص — كيبقى محفوظ غير في هاتفك، وما كيتصيفط لحتى بلاصة من غير الخدمة اللي اخترتي، وغير من بعد ما تشوف النص وتوافق.</p>
-        <button id="preset-gemini" class="btn btn-secondary btn-big">استعمل Gemini المجاني</button>
-        <label class="field">رابط الخدمة (Base URL)
-          <input id="ai-url" type="url" dir="ltr" placeholder="https://generativelanguage.googleapis.com/v1beta/openai" autocomplete="off">
-        </label>
-        <label class="field">الموديل
-          <input id="ai-model" type="text" dir="ltr" placeholder="gemini-2.0-flash" autocomplete="off">
-        </label>
-        <label class="field">مفتاح API ديالك
-          <input id="ai-key" type="password" dir="ltr" placeholder="الصق المفتاح هنا" autocomplete="off">
-        </label>
-        <div class="action-row">
-          <button id="ai-clear" class="btn btn-secondary">مسح المفتاح</button>
-          <button id="ai-save" class="btn btn-primary">حفظ في الهاتف</button>
+        <p class="muted">التطبيق خدام كامل بلا مفتاح. إلا بغيتي الذكاء الاصطناعي يجاوبك، اختار الخدمة، لصق مفتاحك واضغط حفظ — النماذج غادي يجيو بوحدهم وتختار اللي بغيتي. المفتاح كيبقى محفوظ غير في هاتفك.</p>
+        <div id="provider-list" class="provider-list" role="radiogroup" aria-label="اختيار خدمة الذكاء الاصطناعي"></div>
+        <div id="provider-panel" class="provider-panel">
+          <h3 id="provider-title"></h3>
+          <p id="provider-desc" class="muted small"></p>
+          <label class="field" id="ai-url-field" hidden>رابط الخدمة (Base URL)
+            <input id="ai-url" type="url" dir="ltr" placeholder="https://example.com/v1" autocomplete="off">
+          </label>
+          <label class="field">مفتاح API ديالك
+            <input id="ai-key" type="password" dir="ltr" placeholder="الصق المفتاح هنا" autocomplete="off">
+          </label>
+          <button id="ai-save" class="btn btn-primary btn-big">حفظ وجلب النماذج</button>
+          <div class="action-row">
+            <button id="ai-clear" class="btn btn-ghost">مسح المفتاح</button>
+          </div>
+          <p id="ai-status" class="muted small" aria-live="polite"></p>
+          <div id="model-box" hidden>
+            <h3>اختار النموذج</h3>
+            <label class="field">قلب في النماذج
+              <input id="model-search" type="search" dir="ltr" placeholder="flash / gpt / claude…" autocomplete="off">
+            </label>
+            <div id="model-list" class="model-list" role="radiogroup" aria-label="اختيار النموذج"></div>
+          </div>
+          <p id="provider-hint" class="muted small"></p>
         </div>
-        <p class="muted small">مفتاح Gemini مجاني من <span dir="ltr">aistudio.google.com/apikey</span> — صاوبو بحسابك ولصقو هنا، ما تصيفطوش في المحادثة.</p>
       </div>
 
       <h2 class="section-title">فقاعة صاحب القهوة فوق التطبيقات</h2>
