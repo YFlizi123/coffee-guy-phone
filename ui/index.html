@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صاحب القهوة يحلل هاتفك</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div id="stage" title="اضغط على صاحب القهوة">
+    <img id="avatar" alt="صاحب القهوة" draggable="false">
+    <div id="hearts" aria-hidden="true"></div>
+  </div>
+  <h1>☕ صاحب القهوة يحلل هاتفك</h1>
+  <div id="device-chip" class="chip" hidden></div>
+</header>
+<main>
+  <div class="bubble" id="bubble">أهلاً بيك! أنا صاحب القهوة. جاوبني على 8 أسئلة ساهلين، وأنا نعطيك نقطة صحة هاتفك ونصائح مرتبة بالأهمية.</div>
+  <section id="quiz">
+    <div class="progress"><div id="bar"></div></div>
+    <p id="qcount"></p>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+  </section>
+  <section id="result" hidden>
+    <div class="score-ring"><span id="score">0</span><small>/100</small></div>
+    <p id="verdict"></p>
+    <div id="cats"></div>
+    <h3>💡 النصائح مرتبة بالأهمية</h3>
+    <div id="tips"></div>
+    <button id="ask-ai" class="primary">🤖 سول الذكاء الاصطناعي</button>
+    <div id="ai-preview" hidden>
+      <p><b>هادا هو النص اللي غادي يتصيفط</b> (بلا حتى معلومة شخصية):</p>
+      <textarea id="ai-text" rows="7" readonly></textarea>
+      <button id="ai-send" class="primary">صيفط دابا</button>
+      <button id="ai-cancel">إلغاء</button>
+    </div>
+    <button id="copy">📋 نسخ ملخص التحليل</button>
+    <button id="again">🔄 عاود التحليل</button>
+    <p class="note">التحليل مبني على جواباتك، وزدنا عليه معلومات حقيقية من الجهاز إلا كانت متوفرة (الرام والبطارية). ما كنقراو حتى شي معلومة شخصية.</p>
+  </section>
+  <section id="settings">
+    <button id="settings-toggle">⚙️ إعدادات الذكاء الاصطناعي (اختياري)</button>
+    <div id="settings-body" hidden>
+      <p class="note">التطبيق خدام كامل بلا مفتاح. إلا بغيتي الذكاء الاصطناعي يجاوبك على تحليل هاتفك، دخل مفتاحك الخاص — كيبقى محفوظ غير في هاتفك، ما كيتصيفط لحتى بلاصة من غير الخدمة اللي اخترتي.</p>
+      <button id="preset-gemini">استعمل Gemini المجاني</button>
+      <label>رابط الخدمة (Base URL)<input id="ai-url" type="url" dir="ltr" placeholder="https://generativelanguage.googleapis.com/v1beta/openai"></label>
+      <label>الموديل<input id="ai-model" type="text" dir="ltr" placeholder="gemini-2.0-flash"></label>
+      <label>مفتاح API ديالك<input id="ai-key" type="password" dir="ltr" placeholder="الصق المفتاح هنا" autocomplete="off"></label>
+      <button id="ai-save" class="primary">حفظ في الهاتف</button>
+      <button id="ai-clear">مسح المفتاح</button>
+      <p class="note">مفتاح Gemini مجاني من <span dir="ltr">aistudio.google.com/apikey</span> — صاوبو بحسابك ولصقو هنا، ما تصيفطوش في المحادثة.</p>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

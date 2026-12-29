@@ -1,0 +1,65 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f7f1e5;color:#263238;direction:rtl}
+header{text-align:center;padding:14px 16px 4px}
+h1{font-size:1.35rem;margin:6px 0;color:#1e3a5f}
+.chip{display:inline-block;background:#1e3a5f;color:#fff;border-radius:999px;padding:5px 14px;font-size:.85rem}
+main{max-width:520px;margin:0 auto;padding:12px 16px 40px}
+.bubble{background:#fff;border:2px solid #e3d3b8;border-radius:18px;padding:14px 16px;font-size:1.05rem;line-height:1.7;min-height:64px;box-shadow:0 2px 8px rgba(90,60,20,.08)}
+.progress{height:10px;background:#e8dcc4;border-radius:99px;overflow:hidden;margin:18px 0 6px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#c89b6a,#059669);transition:width .4s}
+#qcount{color:#8a6d3b;margin:4px 0;font-size:.9rem}
+#question{font-size:1.2rem;color:#1e3a5f}
+#options{display:grid;gap:10px}
+button{font:inherit;cursor:pointer;border-radius:14px;border:2px solid #d9c9a8;background:#fff;padding:14px;font-size:1.02rem;text-align:right;transition:transform .12s,border-color .12s}
+button:active{transform:scale(.98)}
+button:hover{border-color:#c89b6a}
+button.primary{background:#059669;color:#fff;border-color:#059669;text-align:center;width:100%;margin-top:16px}
+#again{width:100%;margin-top:10px;text-align:center}
+.score-ring{width:150px;height:150px;margin:10px auto;border-radius:50%;border:10px solid #059669;display:flex;align-items:center;justify-content:center;background:#fff}
+.score-ring span{font-size:3rem;font-weight:800;color:#1e3a5f}
+#verdict{text-align:center;font-size:1.2rem;font-weight:700}
+.cat{display:flex;align-items:center;gap:10px;margin:8px 0}
+.cat b{width:110px;font-size:.95rem}
+.cat .track{flex:1;height:12px;background:#e8dcc4;border-radius:99px;overflow:hidden}
+.cat .fill{height:100%;background:#c89b6a;transition:width .6s}
+.tip{background:#fff;border:2px solid #e3d3b8;border-radius:16px;padding:14px;margin:10px 0}
+.tip h4{margin:0 0 6px;color:#1e3a5f}
+.tip ol{margin:6px 0;padding-inline-start:22px;line-height:1.8}
+.tip .applied{background:#059669;color:#fff;border-color:#059669}
+.note{color:#7a6a4f;font-size:.88rem;line-height:1.7}
+
+/* ===== Animated Coffee Guy avatar ===== */
+#stage{position:relative;width:190px;height:190px;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#avatar{width:100%;height:100%;object-fit:contain;user-select:none;filter:drop-shadow(0 10px 14px rgba(30,58,95,.25));animation:bob 3.2s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}46%{transform:translateY(-5px) scale(1.01,1.015)}50%{transform:translateY(-5px) scale(1.01,.985)}54%{transform:translateY(-5px) scale(1.01,1.015)}}
+#head{transform-origin:100px 130px;animation:tilt 5s ease-in-out infinite}
+@keyframes tilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2.5deg)}}
+.eye{transform-origin:center;transform-box:fill-box;animation:blink 4.4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+#arm-cup{transform-origin:148px 158px;animation:sip 6s ease-in-out infinite}
+@keyframes sip{0%,72%,100%{transform:rotate(0)}82%,90%{transform:rotate(-9deg) translateY(-4px)}}
+#steam{animation:steam 2.2s ease-in-out infinite;opacity:.8}
+@keyframes steam{0%,100%{opacity:.25;transform:translateY(2px)}50%{opacity:.9;transform:translateY(-2px)}}
+#arm-wave{transform-origin:52px 158px}
+#stage.waving #avatar{animation:wave 1.1s ease-in-out 2}
+@keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(22deg)}75%{transform:rotate(-14deg)}}
+#stage.happy #avatar{animation:celebrate .55s ease-in-out 3}
+@keyframes celebrate{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px) rotate(-3deg)}70%{transform:translateY(-6px) rotate(3deg)}}
+#stage.concerned #avatar{animation:shake .45s ease-in-out 2}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px) rotate(-2deg)}75%{transform:translateX(7px) rotate(2deg)}}
+#stage.thinking #avatar{animation:think 1.2s ease-in-out infinite}
+@keyframes think{0%,100%{transform:rotate(6deg) translateY(2px)}50%{transform:rotate(9deg) translateY(4px)}}
+#stage.thinking .eye{animation:none;transform:translateY(-2px)}
+#hearts{position:absolute;inset:0;pointer-events:none}
+.heart{position:absolute;bottom:60px;font-size:20px;animation:floatUp 1.4s ease-out forwards}
+@keyframes floatUp{to{transform:translateY(-110px) rotate(20deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#avatar,.heart{animation:none}}
+#settings{margin-top:26px}
+#settings-toggle{width:100%;text-align:center}
+#settings-body{background:#fff;border:2px solid #e3d3b8;border-radius:16px;padding:14px;margin-top:10px}
+#settings-body label{display:block;margin:12px 0 4px;font-weight:700;color:#1e3a5f}
+#settings-body input,#ai-text{width:100%;font:inherit;padding:11px;border:2px solid #d9c9a8;border-radius:12px;margin-top:5px;background:#fffdf7}
+#settings-body button,#ai-preview button{width:100%;text-align:center;margin-top:10px}
+#ai-preview{background:#fff;border:2px solid #059669;border-radius:16px;padding:14px;margin-top:12px}
+#ask-ai{margin-top:16px}
+#copy{width:100%;text-align:center;margin-top:10px}
