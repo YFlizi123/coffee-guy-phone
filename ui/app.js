@@ -1042,6 +1042,9 @@ $("ai-send").onclick = async () => {
     const reply = await aiChat(
       "نتا «صاحب القهوة»، مساعد كيهضر بالدارجة المغربية بروح خفيفة ومريحة. جاوب باختصار وبخطوات عملية مرتبة بالأهمية. ما تقترحش حذف تطبيقات النظام ولا الروت. إلا ما عرفتيش شي حاجة قولها بصراحة.",
       "هادا تحليل هاتفي:\n" + $("ai-text").value + "\nشنو أهم 3 حاجات ندير دابا باش يتحسن هاتفي؟");
+    stage.classList.remove("thinking"); setFace("front");
+    react("happy"); hearts(6);
+    say(reply);
   } catch (e) {
     stage.classList.remove("thinking"); setFace("front");
     react("concerned");
