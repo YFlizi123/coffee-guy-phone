@@ -3,57 +3,286 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2440">
 <title>صاحب القهوة يحلل هاتفك</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <div id="stage" title="اضغط على صاحب القهوة">
-    <img id="avatar" alt="صاحب القهوة" draggable="false">
-    <div id="hearts" aria-hidden="true"></div>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V9z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c0 1-1 1.4-1 2.5M12 3.5c0 1-1 1.4-1 2.5"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>صاحب القهوة يحلل هاتفك</h1>
+        <p>فحص حقيقي للهاتف، ونصائح بالدارجة خطوة بخطوة</p>
+      </div>
+    </div>
+    <div id="device-chip" class="chip" hidden></div>
+  </header>
+
+  <!-- Floating avatar: the big stage avatar shrinks into this icon outside home -->
+  <div id="float-avatar" hidden>
+    <div id="float-bubble" hidden>
+      <p id="bubble-mini" aria-live="polite"></p>
+      <button id="float-home" type="button">رجع للرئيسية ☕</button>
+    </div>
+    <button id="float-btn" type="button" aria-label="صاحب القهوة — اضغط باش يهضر معاك" title="صاحب القهوة">
+      <img class="avatar-img float-img" alt="" draggable="false">
+    </button>
   </div>
-  <h1>☕ صاحب القهوة يحلل هاتفك</h1>
-  <div id="device-chip" class="chip" hidden></div>
-</header>
-<main>
-  <div class="bubble" id="bubble">أهلاً بيك! أنا صاحب القهوة. جاوبني على 8 أسئلة ساهلين، وأنا نعطيك نقطة صحة هاتفك ونصائح مرتبة بالأهمية.</div>
-  <section id="quiz">
-    <div class="progress"><div id="bar"></div></div>
-    <p id="qcount"></p>
-    <h2 id="question"></h2>
-    <div id="options"></div>
-  </section>
-  <section id="result" hidden>
-    <div class="score-ring"><span id="score">0</span><small>/100</small></div>
-    <p id="verdict"></p>
-    <div id="cats"></div>
-    <h3>💡 النصائح مرتبة بالأهمية</h3>
-    <div id="tips"></div>
-    <button id="ask-ai" class="primary">🤖 سول الذكاء الاصطناعي</button>
-    <div id="ai-preview" hidden>
-      <p><b>هادا هو النص اللي غادي يتصيفط</b> (بلا حتى معلومة شخصية):</p>
-      <textarea id="ai-text" rows="7" readonly></textarea>
-      <button id="ai-send" class="primary">صيفط دابا</button>
-      <button id="ai-cancel">إلغاء</button>
-    </div>
-    <button id="copy">📋 نسخ ملخص التحليل</button>
-    <button id="again">🔄 عاود التحليل</button>
-    <p class="note">التحليل مبني على جواباتك، وزدنا عليه معلومات حقيقية من الجهاز إلا كانت متوفرة (الرام والبطارية). ما كنقراو حتى شي معلومة شخصية.</p>
-  </section>
-  <section id="settings">
-    <button id="settings-toggle">⚙️ إعدادات الذكاء الاصطناعي (اختياري)</button>
-    <div id="settings-body" hidden>
-      <p class="note">التطبيق خدام كامل بلا مفتاح. إلا بغيتي الذكاء الاصطناعي يجاوبك على تحليل هاتفك، دخل مفتاحك الخاص — كيبقى محفوظ غير في هاتفك، ما كيتصيفط لحتى بلاصة من غير الخدمة اللي اخترتي.</p>
-      <button id="preset-gemini">استعمل Gemini المجاني</button>
-      <label>رابط الخدمة (Base URL)<input id="ai-url" type="url" dir="ltr" placeholder="https://generativelanguage.googleapis.com/v1beta/openai"></label>
-      <label>الموديل<input id="ai-model" type="text" dir="ltr" placeholder="gemini-2.0-flash"></label>
-      <label>مفتاح API ديالك<input id="ai-key" type="password" dir="ltr" placeholder="الصق المفتاح هنا" autocomplete="off"></label>
-      <button id="ai-save" class="primary">حفظ في الهاتف</button>
-      <button id="ai-clear">مسح المفتاح</button>
-      <p class="note">مفتاح Gemini مجاني من <span dir="ltr">aistudio.google.com/apikey</span> — صاوبو بحسابك ولصقو هنا، ما تصيفطوش في المحادثة.</p>
-    </div>
-  </section>
-</main>
+
+  <main id="main">
+
+    <!-- ======================= HOME ======================= -->
+    <section id="tab-home" class="tab-panel" role="tabpanel" aria-label="الرئيسية">
+      <div class="stage-card">
+        <div id="stage" role="button" tabindex="0" aria-label="اضغط على صاحب القهوة" title="اضغط على صاحب القهوة">
+          <img id="avatar" class="avatar-img" alt="صاحب القهوة" draggable="false">
+          <div id="hearts" aria-hidden="true"></div>
+        </div>
+        <div class="bubble" id="bubble" aria-live="polite">أهلاً بيك! أنا صاحب القهوة. اضغط «افحص هاتفي فعلياً» وأنا نقرا حالة هاتفك الحقيقية: البطارية، التخزين، الرام والتطبيقات المشبوهة.</div>
+      </div>
+
+      <button id="btn-scan" class="btn btn-primary btn-big">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3 8v8M21 8v8M10.5 18.5h3"/></svg>
+        افحص هاتفي فعلياً
+      </button>
+      <p class="btn-hint">كيقرا غير معلومات الجهاز والتطبيقات — بلا حتى معلومة شخصية، وبلا ما يصيفط والو للإنترنت.</p>
+
+      <button id="btn-voice" class="btn btn-secondary btn-big">هضر مع صاحب القهوة 🎙️</button>
+      <p class="btn-hint">اضغط وهضر بالدارجة: «هاتفي بطيء»، «البطارية كتسالي دغيا»… وغادي يجاوبك بالصوت. خاص إذن الميكروفون أول مرة.</p>
+
+      <button id="btn-quiz" class="btn btn-secondary btn-big">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.5V14"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg>
+        تحليل سريع بالأسئلة
+      </button>
+      <p class="btn-hint">8 أسئلة ساهلين، إلا ما بغيتيش الفحص الفعلي دابا.</p>
+
+      <div class="card home-note">
+        <h2>شنو غادي يفحص؟</h2>
+        <ul class="check-list">
+          <li>البطارية: الشحن، الصحة والحرارة</li>
+          <li>التخزين والرام: شحال عامر وشحال خاوي</li>
+          <li>أثقل التطبيقات واللي كتستعمل بزاف</li>
+          <li>التطبيقات المشبوهة: بلا اسم، بأيقونة مخفية، أو كتفتح إعلانات بوحدها</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ======================= SCAN ======================= -->
+    <section id="tab-scan" class="tab-panel" role="tabpanel" aria-label="الفحص" hidden>
+
+      <div id="scan-empty" class="card empty-card">
+        <h2>فحص الهاتف الفعلي</h2>
+        <p>اضغط الزر، وصاحب القهوة غادي يقرا حالة هاتفك الحقيقية ويعطيك نقطة صحة مبنية على أرقام حقيقية، ماشي على التخمين.</p>
+        <button id="btn-scan-2" class="btn btn-primary btn-big">افحص هاتفي فعلياً</button>
+        <button id="btn-quiz-2" class="btn btn-ghost">أو دير التحليل السريع بالأسئلة</button>
+      </div>
+
+      <div id="scan-loading" class="card loading-card" hidden>
+        <div class="loading-avatar" aria-hidden="true"><img class="avatar-img" alt="" draggable="false"></div>
+        <h2>كنفحص هاتفك…</h2>
+        <p id="scan-loading-text">كنقرا البطارية والتخزين والتطبيقات، صبر معايا شوية.</p>
+        <div class="loading-track" aria-hidden="true"><div class="loading-fill"></div></div>
+      </div>
+
+      <div id="scan-unavailable" class="card warn-card" hidden>
+        <h2>الفحص الفعلي ما متوفرش هنا</h2>
+        <p id="scan-unavailable-text">هاد النسخة خدامة في المتصفح أو الحاسوب، وما تقدرش تقرا هاتفك. ما غاديش نخترع ليك أرقام وهمية — الفحص الحقيقي كيخدم غير في تطبيق الهاتف.</p>
+        <button id="btn-quiz-3" class="btn btn-primary btn-big">دير التحليل السريع بالأسئلة</button>
+        <button id="btn-scan-retry" class="btn btn-ghost">عاود محاولة الفحص</button>
+      </div>
+
+      <div id="scan-dashboard" hidden>
+        <div class="card score-card">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 160 160" role="img" aria-label="نقطة صحة الهاتف">
+              <circle class="ring-track" cx="80" cy="80" r="68"></circle>
+              <circle id="ring-fill" class="ring-fill" cx="80" cy="80" r="68"></circle>
+            </svg>
+            <div class="score-center">
+              <span id="scan-score">—</span><small>/100</small>
+            </div>
+          </div>
+          <p id="scan-verdict" class="verdict"></p>
+          <p id="scan-model" class="muted"></p>
+          <p class="muted small">النقطة محسوبة من أرقام هاتفك الحقيقية: التخزين الخاوي، الرام الخاوية، صحة البطارية وحرارتها، والتطبيقات المشبوهة.</p>
+          <div class="action-row">
+            <button id="btn-rescan" class="btn btn-secondary">عاود الفحص</button>
+            <button id="btn-goto-tips" class="btn btn-primary">شوف النصائح</button>
+          </div>
+        </div>
+
+        <div id="usage-access-card" class="card warn-card" hidden>
+          <h2>فعّل إذن الوصول للاستعمال</h2>
+          <p>باش نعرف شكون التطبيقات اللي كتستعمل بزاف وكتاكل البطارية، خاصني إذن «الوصول للاستعمال» من إعدادات الهاتف. هاد الإذن كيخليني نشوف غير مدة استعمال كل تطبيق — ما كنقرا لا رسائل لا صور لا حتى معلومة شخصية، والبيانات كتبقى في هاتفك.</p>
+          <button id="btn-usage-access" class="btn btn-primary btn-big">فعّل إذن الوصول للاستعمال</button>
+          <p class="muted small">غادي تفتح ليك صفحة الإعدادات: اختار «صاحب القهوة» وفعّل الإذن، ومن بعد ارجع وعاود الفحص.</p>
+        </div>
+
+        <h2 class="section-title">حالة الجهاز</h2>
+        <div id="stat-grid" class="stat-grid"></div>
+
+        <div id="suspicious-block" hidden>
+          <h2 class="section-title">تطبيقات مشبوهة خاصك تراجعها</h2>
+          <p class="muted">هاد التطبيقات عندها علامات ديال التطبيقات الإشهارية المخفية. راجع كل واحد: إلا ما عرفتيهش، افتح إعداداتو واحذفو من تما.</p>
+          <div id="suspicious-list"></div>
+        </div>
+        <div id="suspicious-none" class="card ok-card" hidden>
+          <h2>ما لقينا حتى تطبيق مشبوه</h2>
+          <p>فحصنا التطبيقات المثبتة وما بان حتى واحد بعلامات التخفي أو الإعلانات. برافو، هاتفك نظيف من هاد الجهة.</p>
+        </div>
+
+        <div id="heavy-block" hidden>
+          <h2 class="section-title">أثقل التطبيقات في التخزين</h2>
+          <div class="card list-card"><div id="heavy-list"></div></div>
+        </div>
+
+        <div id="usage-block" hidden>
+          <h2 class="section-title">التطبيقات الأكثر استعمالاً</h2>
+          <div class="card list-card"><div id="usage-list"></div></div>
+        </div>
+
+        <div id="notes-block" class="card" hidden>
+          <h2>ملاحظات من الفحص</h2>
+          <ul id="notes-list" class="check-list"></ul>
+        </div>
+      </div>
+
+      <!-- Quiz (secondary path) -->
+      <div id="quiz" class="card quiz-card" hidden>
+        <h2>التحليل السريع بالأسئلة</h2>
+        <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+        <p id="qcount" class="muted"></p>
+        <h3 id="question"></h3>
+        <div id="options"></div>
+        <button id="quiz-cancel" class="btn btn-ghost">رجوع</button>
+      </div>
+
+      <div id="quiz-result" class="card score-card" hidden>
+        <div class="score-ring-wrap small-ring">
+          <svg class="score-ring" viewBox="0 0 160 160" role="img" aria-label="نقطة التحليل بالأسئلة">
+            <circle class="ring-track" cx="80" cy="80" r="68"></circle>
+            <circle id="quiz-ring-fill" class="ring-fill" cx="80" cy="80" r="68"></circle>
+          </svg>
+          <div class="score-center"><span id="score">0</span><small>/100</small></div>
+        </div>
+        <p id="verdict" class="verdict"></p>
+        <p class="muted small">هاد النقطة مبنية على جواباتك. الفحص الفعلي كيعطي أرقام أدق من هاتفك نيشان.</p>
+        <div id="cats"></div>
+        <div class="action-row">
+          <button id="again" class="btn btn-secondary">عاود الأسئلة</button>
+          <button id="btn-goto-tips-2" class="btn btn-primary">شوف النصائح</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= TIPS ======================= -->
+    <section id="tab-tips" class="tab-panel" role="tabpanel" aria-label="النصائح" hidden>
+      <h2 class="section-title first">النصائح مرتبة بالأهمية</h2>
+      <div id="tips-empty" class="card empty-card">
+        <p>باقي ما عندنا حتى نصيحة — دير الفحص الفعلي أو جاوب على الأسئلة، وصاحب القهوة غادي يصاوب ليك خطة على قد هاتفك.</p>
+        <button id="btn-scan-3" class="btn btn-primary btn-big">افحص هاتفي فعلياً</button>
+        <button id="btn-quiz-4" class="btn btn-ghost">أو التحليل السريع بالأسئلة</button>
+      </div>
+      <div id="tips"></div>
+
+      <div id="tips-actions" hidden>
+        <button id="ask-ai" class="btn btn-primary btn-big">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.7 4.6L18 9.2l-4.3 1.6L12 15.4l-1.7-4.6L6 9.2l4.3-1.6L12 3z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>
+          سول الذكاء الاصطناعي
+        </button>
+        <div id="ai-preview" class="card ai-preview" hidden>
+          <p><strong>هادا هو النص اللي غادي يتصيفط</strong> — شوفو مزيان قبل ما تصيفط، وما فيه حتى معلومة شخصية:</p>
+          <textarea id="ai-text" rows="9" readonly aria-label="النص اللي غادي يتصيفط للذكاء الاصطناعي"></textarea>
+          <div class="action-row">
+            <button id="ai-cancel" class="btn btn-secondary">إلغاء</button>
+            <button id="ai-send" class="btn btn-primary">صيفط دابا</button>
+          </div>
+        </div>
+        <button id="copy" class="btn btn-secondary btn-big">نسخ ملخص التحليل</button>
+      </div>
+    </section>
+
+    <!-- ======================= SETTINGS ======================= -->
+    <section id="tab-settings" class="tab-panel" role="tabpanel" aria-label="الإعدادات" hidden>
+      <h2 class="section-title first">إعدادات الذكاء الاصطناعي (اختياري)</h2>
+      <div class="card">
+        <p class="muted">التطبيق خدام كامل بلا مفتاح. إلا بغيتي الذكاء الاصطناعي يجاوبك على تحليل هاتفك، دخل مفتاحك الخاص — كيبقى محفوظ غير في هاتفك، وما كيتصيفط لحتى بلاصة من غير الخدمة اللي اخترتي، وغير من بعد ما تشوف النص وتوافق.</p>
+        <button id="preset-gemini" class="btn btn-secondary btn-big">استعمل Gemini المجاني</button>
+        <label class="field">رابط الخدمة (Base URL)
+          <input id="ai-url" type="url" dir="ltr" placeholder="https://generativelanguage.googleapis.com/v1beta/openai" autocomplete="off">
+        </label>
+        <label class="field">الموديل
+          <input id="ai-model" type="text" dir="ltr" placeholder="gemini-2.0-flash" autocomplete="off">
+        </label>
+        <label class="field">مفتاح API ديالك
+          <input id="ai-key" type="password" dir="ltr" placeholder="الصق المفتاح هنا" autocomplete="off">
+        </label>
+        <div class="action-row">
+          <button id="ai-clear" class="btn btn-secondary">مسح المفتاح</button>
+          <button id="ai-save" class="btn btn-primary">حفظ في الهاتف</button>
+        </div>
+        <p class="muted small">مفتاح Gemini مجاني من <span dir="ltr">aistudio.google.com/apikey</span> — صاوبو بحسابك ولصقو هنا، ما تصيفطوش في المحادثة.</p>
+      </div>
+
+      <h2 class="section-title">فقاعة صاحب القهوة فوق التطبيقات</h2>
+      <div class="card">
+        <p class="muted">ملي تفعّلها، صاحب القهوة كيولي أيقونة صغيرة عائمة فوق التطبيقات الأخرى بحال فقاعة ماسنجر: جرّها فين بغيتي، اضغط عليها باش تفتح التطبيق، وجرّها لعلامة ✕ لتحت ولا اضغط عليها مطولاً باش توقفها.</p>
+        <ul class="check-list">
+          <li>خاص إذن «الظهور فوق التطبيقات» — كتوافق عليه بنفسك من إعدادات أندرويد، وتقدر تلغيه في أي وقت.</li>
+          <li>ملي الفقاعة خدامة كيبان إشعار دائم فيه زر «وقف الفقاعة» — هادا قانون أندرويد باش تعرف شنو خدام فوق الشاشة.</li>
+          <li>الفقاعة ما كتقراش شنو في الشاشة وما كتسجل والو، غير أيقونة صغيرة.</li>
+        </ul>
+        <p id="bubble-status" class="muted small" aria-live="polite">الحالة: كنتحققو…</p>
+        <div class="action-row">
+          <button id="btn-bubble-permission" class="btn btn-secondary">افتح إذن الظهور فوق التطبيقات</button>
+          <button id="btn-bubble-toggle" class="btn btn-primary">شغّل الفقاعة ☕</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">الأذونات والخصوصية</h2>
+      <div class="card">
+        <h3>شنو كنقراو في الفحص؟</h3>
+        <ul class="check-list">
+          <li>معلومات الجهاز: الموديل، نسخة أندرويد، البطارية، الرام والتخزين.</li>
+          <li>لائحة التطبيقات المثبتة: الاسم، الحجم، وشكون ثبّتها، باش نكشفو المشبوهة.</li>
+          <li>مدة استعمال كل تطبيق — غير إلا فعّلتي إذن «الوصول للاستعمال» بنفسك.</li>
+        </ul>
+        <h3>شنو ما كنقراوش؟</h3>
+        <ul class="check-list">
+          <li>لا رسائل، لا صور، لا جهات اتصال، لا موقع، لا كلمات سر.</li>
+          <li>الفحص كيتم في هاتفك، والنتائج ما كتتصيفط لحتى بلاصة.</li>
+          <li>الحذف أو التعطيل كيديرو أنت بنفسك من إعدادات الهاتف — التطبيق ما كيحذف والو بوحدو.</li>
+        </ul>
+        <button id="btn-usage-access-2" class="btn btn-secondary btn-big">افتح إعدادات إذن الوصول للاستعمال</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button class="nav-item active" data-tab="home" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5L12 3l8.5 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button class="nav-item" data-tab="scan" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3 8v8M21 8v8M10.5 18.5h3"/></svg>
+      <span>الفحص</span>
+    </button>
+    <button class="nav-item" data-tab="tips" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.3 11c.6.5 1.3 1.2 1.3 2h4c0-.8.7-1.5 1.3-2A6 6 0 0 0 12 3z"/></svg>
+      <span>النصائح</span>
+    </button>
+    <button class="nav-item" data-tab="settings" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.65 0-1.27.4-1.51 1z"/></svg>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
+</div>
+<script src="avatar.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

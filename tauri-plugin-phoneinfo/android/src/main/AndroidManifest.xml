@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Library manifest: merged into the host app's manifest at build time.
+
+  Permissions declared here:
+  - PACKAGE_USAGE_STATS: "Usage Access". Signature-level / protected
+    permission: declaring it is not enough, the user must also grant it
+    manually in Settings > Special access > Usage access. Needed for
+    UsageStatsManager (topByUsage) and StorageStatsManager (topBySize).
+    tools:ignore="ProtectedPermissions" silences the lint error that
+    would otherwise block the build for declaring a protected permission.
+  - QUERY_ALL_PACKAGES: broad package visibility. Justification: this
+    plugin's core function is auditing ALL user-installed apps on the
+    phone (size, usage, suspicious signs). A <queries> element can only
+    match apps by intent signature, it cannot enumerate installed apps,
+    so there is no narrower alternative. NOTE: Google Play requires a
+    policy declaration for this permission and may reject apps whose
+    core function does not need it; sideloaded / direct APK distribution
+    is unaffected. See README "Permissions explained".
+
+  - SYSTEM_ALERT_WINDOW: "Display over other apps" special access for
+    the user-requested floating Coffee Guy bubble. Declaring it is not
+    enough: the user grants/revokes it manually in Settings > Special
+    access > Display over other apps. The bubble only draws its own
+    small circle; it never reads screen content.
+  - FOREGROUND_SERVICE + FOREGROUND_SERVICE_SPECIAL_USE: the bubble
+    runs in a foreground service (Android 8+ background limits,
+    Android 14+ typed FGS). No standard FGS type covers a floating
+    assistant bubble, so specialUse is declared with the required
+    subtype property below. A low-priority ongoing notification with
+    a stop action is always shown while it runs.
+  - RECORD_AUDIO: runtime permission for "talk to Coffee Guy"
+    (SpeechRecognizer). Requested on first tap of the mic button;
+    the user can deny/revoke any time. Audio is processed by
+    Android's speech service; the plugin records/stores nothing.
+  - POST_NOTIFICATIONS: so that ongoing notification is visible in
+    the shade on Android 13+. Optional at runtime; without it the
+    service still runs and Android shows it in the task manager.
+
+  Deliberately NOT declared:
+  - RECEIVE_BOOT_COMPLETED: the plugin never receives boot broadcasts.
+    It only *checks* whether other apps requested that permission,
+    which needs no declaration of our own.
+  - BIND_ACCESSIBILITY_SERVICE, BIND_DEVICE_ADMIN:
+    same, only checked on other apps, never requested for ourselves.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Floating bubble service: not exported, specialUse FGS type
+         with the subtype justification Android 14+ requires. -->
+    <application>
+        <service
+            android:name="com.yflizi.phoneinfo.BubbleService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="User-requested floating assistant bubble (Coffee Guy) shown over other apps; draggable, tap opens the app, drag to dismiss." />
+        </service>
+    </application>
+
+    <!-- Lets us resolve which packages have a launcher icon, to flag
+         user apps that hide from the app drawer. Also kept as a
+         fallback signal if QUERY_ALL_PACKAGES is ever dropped. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+</manifest>

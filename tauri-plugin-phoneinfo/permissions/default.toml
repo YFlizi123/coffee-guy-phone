@@ -1,0 +1,14 @@
+[default]
+description = "Default permissions for the phoneinfo plugin: run the phone scan and open the related Android settings screens."
+permissions = [
+  "allow-scan-phone",
+  "allow-open-usage-access-settings",
+  "allow-open-app-settings",
+  "allow-overlay-status",
+  "allow-open-overlay-settings",
+  "allow-start-bubble",
+  "allow-stop-bubble",
+  "allow-start-listening",
+  "allow-speak-text",
+  "allow-stop-speaking",
+]
