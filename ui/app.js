@@ -990,13 +990,24 @@ $("ai-clear").onclick = () => {
 /* One chat call for every provider (Claude uses /messages format). */
 async function aiChat(system, user) {
   const s = aiSettings();
-  const base = s.url.replace(/\/$/, "");
+  const pr = providerById(s.provider || inferProvider(s));
+  const base = (s.url || pr.url || "").replace(/\/$/, "");
+  if (!base || !s.key) throw new Error("no-key");
+  const models = [s.model, ...pr.fallback].filter((m, i, a) => m && a.indexOf(m) === i);
+  let lastErr;
+  for (const model of models) {
+    try { return await aiChatOnce(base, s, model, system, user); }
+    catch (e) { lastErr = e; if (!/HTTP (400|404|422)/.test(e.message)) throw e; }
+  }
+  throw lastErr || new Error("empty");
+}
+async function aiChatOnce(base, s, model, system, user) {
   if (s.provider === "claude") {
     const res = await fetch(base + "/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": s.key,
         "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
-      body: JSON.stringify({ model: s.model, max_tokens: 1024, system,
+      body: JSON.stringify({ model, max_tokens: 1024, system,
         messages: [{ role: "user", content: user }] }),
     });
     if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1008,7 +1019,7 @@ async function aiChat(system, user) {
   const res = await fetch(base + "/chat/completions", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.key },
-    body: JSON.stringify({ model: s.model, messages: [
+    body: JSON.stringify({ model, messages: [
       { role: "system", content: system }, { role: "user", content: user }] }),
   });
   if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1019,7 +1030,7 @@ async function aiChat(system, user) {
 }
 $("ask-ai").onclick = () => {
   const s = aiSettings();
-  if (!s.key || !s.url || !s.model) {
+  if (!s.key || !s.model) {
     showTab("settings"); fillSettings();
     react("waving");
     say("باش تسول الذكاء الاصطناعي، دخل مفتاحك في الإعدادات 👇 التطبيق خدام بلا بيه عادي.");
@@ -1134,8 +1145,9 @@ function localVoiceReply(q) {
   if (has("شكرا", "برافو", "مزيان")) {
     return { face: "happy", text: "العفو! القهوة عليا، والهاتف الخفيف عليك ☕💛" };
   }
+  const hasKey = !!aiSettings().key;
   return { face: "surprised", text: s
-    ? `سمعتك: «${q}». نقدر نجاوبك بالضبط على البطارية، التخزين، البطء، والتطبيقات المشبوهة. وإلا دخلتي مفتاح الذكاء الاصطناعي في الإعدادات، نجاوبك على أي سؤال.`
+    ? `سمعتك: «${q}». نقدر نجاوبك بالضبط على البطارية، التخزين، البطء، والتطبيقات المشبوهة.${hasKey ? "" : " وإلا دخلتي مفتاح الذكاء الاصطناعي في الإعدادات، نجاوبك على أي سؤال."}`
     : `سمعتك: «${q}». دير الفحص الفعلي أولاً، ومن بعد سولني على البطارية ولا التخزين ولا البطء وأنا نجاوبك بالأرقام الحقيقية.` };
 }
 async function speakReply(text) {
@@ -1163,7 +1175,8 @@ async function voiceReply(question) {
       return;
     } catch (e) {
       stage.classList.remove("thinking");
-      // fall through to local rules
+      say("المفتاح محفوظ ولكن ما وصلناش للذكاء الاصطناعي دابا 😟 غادي نجاوبك محلياً، وتأكد من الإنترنت ولا بدّل النموذج في الإعدادات.");
+      await new Promise((r) => setTimeout(r, 900));
     }
   }
   const r = localVoiceReply(question);
