@@ -1,35 +1,68 @@
 name: Build Android APK
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
-      - name: Install NDK & Android SDK 36
+
+      - name: Install Android NDK & SDK 36
         run: |
-          sdkmanager "ndk;26.1.10909125" "platforms;android-36" "build-tools;34.0.0"
-          echo "NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
-      - uses: dtolnay/rust-toolchain@stable
+          SDKMANAGER="$(ls -d "${ANDROID_HOME}"/cmdline-tools/*/bin/sdkmanager | head -n 1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" "ndk;26.1.10909125" "platforms;android-36" "build-tools;34.0.0"
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/26.1.10909125" >> "$GITHUB_ENV"
+
+      - name: Set up Rust with Android targets
+        uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
-      - uses: actions/setup-node@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
-      - name: Generate RGBA app icons
-        run: pip install pillow && python3 scripts/make_icons.py
-      - run: npx tauri android init --ci && npx tauri icon src-tauri/icons/icon.png
-      - run: npx tauri android build --apk --debug --target aarch64 --target armv7
-      - uses: actions/upload-artifact@v4
+
+      - name: Install dependencies & generate RGBA icons
+        run: |
+          npm install
+          sudo apt-get update && sudo apt-get install -y python3-pil
+          python3 scripts/make_icons.py
+
+      - name: Initialize Android project & icons
+        run: |
+          npx tauri android init --ci
+          npx tauri icon src-tauri/icons/icon.png
+
+      - name: Build & sign compact Release APK
+        run: |
+          npx tauri android build --apk --target aarch64 --target armv7
+          UNSIGNED="src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk"
+          mkdir -p "$HOME/.android"
+          keytool -genkey -v -keystore "$HOME/.android/debug.keystore" -storepass android \
+            -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+          "${ANDROID_HOME}/build-tools/34.0.0/zipalign" -f -p 4 "$UNSIGNED" aligned.apk
+          "${ANDROID_HOME}/build-tools/34.0.0/apksigner" sign \
+            --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
+            --ks-key-alias androiddebugkey --key-pass pass:android \
+            --out coffee-guy-phone-signed.apk aligned.apk
+          "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify coffee-guy-phone-signed.apk
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: coffee-guy-phone-apk
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: coffee-guy-phone-signed.apk
           if-no-files-found: error
