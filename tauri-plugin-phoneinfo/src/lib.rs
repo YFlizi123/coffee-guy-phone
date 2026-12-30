@@ -221,7 +221,7 @@ async fn scan_phone<R: Runtime>(app: AppHandle<R>) -> Result<ScanResponse, Strin
         let handle = app.state::<PhoneInfoHandle<R>>();
         handle
             .0
-            .run_mobile_plugin::<_, ScanResponse>("scanPhone", serde_json::json!({}))
+            .run_mobile_plugin::<ScanResponse>("scanPhone", serde_json::json!({}))
             .map_err(|e| e.to_string())
     };
     #[cfg(not(target_os = "android"))]
@@ -243,7 +243,7 @@ async fn open_usage_access_settings<R: Runtime>(
         let handle = app.state::<PhoneInfoHandle<R>>();
         handle
             .0
-            .run_mobile_plugin::<_, SettingsResponse>(
+            .run_mobile_plugin::<SettingsResponse>(
                 "openUsageAccessSettings",
                 serde_json::json!({}),
             )
@@ -270,7 +270,7 @@ async fn open_app_settings<R: Runtime>(
         let handle = app.state::<PhoneInfoHandle<R>>();
         handle
             .0
-            .run_mobile_plugin::<_, SettingsResponse>(
+            .run_mobile_plugin::<SettingsResponse>(
                 "openAppSettings",
                 serde_json::json!({ "packageName": package_name }),
             )
@@ -294,7 +294,7 @@ async fn overlay_command<R: Runtime>(
         let handle = app.state::<PhoneInfoHandle<R>>();
         handle
             .0
-            .run_mobile_plugin::<_, OverlayResponse>(kotlin_name, serde_json::json!({}))
+            .run_mobile_plugin::<OverlayResponse>(kotlin_name, serde_json::json!({}))
             .map_err(|e| e.to_string())
     };
     #[cfg(not(target_os = "android"))]
@@ -340,7 +340,7 @@ async fn voice_command<R: Runtime>(
         let handle = app.state::<PhoneInfoHandle<R>>();
         handle
             .0
-            .run_mobile_plugin::<_, VoiceResponse>(kotlin_name, args)
+            .run_mobile_plugin::<VoiceResponse>(kotlin_name, args)
             .map_err(|e| e.to_string())
     };
     #[cfg(not(target_os = "android"))]

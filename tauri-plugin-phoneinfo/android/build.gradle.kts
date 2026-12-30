@@ -8,7 +8,7 @@ android {
     // Must not exceed the host app's generated Android project compileSdk.
     // Tauri v2's generated project currently uses 35; lower this to match
     // the host if its build complains (see README "Untested").
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         // Matches bundle.android.minSdkVersion in the host tauri.conf.json.

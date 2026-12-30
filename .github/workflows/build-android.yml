@@ -1,0 +1,35 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK & Android SDK 36
+        run: |
+          sdkmanager "ndk;26.1.10909125" "platforms;android-36" "build-tools;34.0.0"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> $GITHUB_ENV
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - name: Generate RGBA app icons
+        run: pip install pillow && python3 scripts/make_icons.py
+      - run: npx tauri android init --ci && npx tauri icon src-tauri/icons/icon.png
+      - run: npx tauri android build --apk --debug --target aarch64 --target armv7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coffee-guy-phone-apk
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
